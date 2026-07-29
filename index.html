@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>L'Oréal AI Beauty Assistant</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="page-shell">
+      <section class="hero">
+        <div class="brand-lockup" aria-label="L'Oréal logo">
+          <div class="brand-mark">L</div>
+          <div>
+            <p class="eyebrow">L'Oréal Paris</p>
+            <h1>AI Beauty Assistant</h1>
+          </div>
+        </div>
+        <p class="hero-copy">
+          Ask about skincare, makeup, haircare, and L'Oréal routines. The assistant stays focused on the brand and keeps your API key routed through Cloudflare Worker.
+        </p>
+        <div class="hero-pills" aria-label="Suggested topics">
+          <button type="button" data-suggest="Recommend a skincare routine for dry skin using L'Oréal products.">Dry skin routine</button>
+          <button type="button" data-suggest="Help me choose a L'Oréal foundation shade and finish.">Foundation match</button>
+          <button type="button" data-suggest="Build a simple L'Oréal haircare routine for frizz control.">Haircare routine</button>
+        </div>
+      </section>
+
+      <section class="chat-card" aria-label="Chat conversation">
+        <div class="chat-head">
+          <span>Conversation</span>
+          <span class="chat-status" id="status">Ready</span>
+        </div>
+
+        <div class="transcript" id="transcript">
+          <article class="system-note">
+            <p>Try asking for a product recommendation or a routine. Unrelated questions will be refused.</p>
+          </article>
+        </div>
+
+        <form class="composer" id="composer">
+          <label class="sr-only" for="question">Your question</label>
+          <textarea id="question" name="question" rows="2" placeholder="Ask about L'Oréal products or routines"></textarea>
+          <div class="composer-actions">
+            <p class="hint">The assistant remembers the conversation during this session.</p>
+            <button type="submit" id="send">Send</button>
+          </div>
+        </form>
+      </section>
+    </main>
+    <script src="app.js"></script>
+  </body>
+</html>

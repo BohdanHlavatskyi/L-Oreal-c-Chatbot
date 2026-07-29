@@ -1,0 +1,10 @@
+{
+  "name": "l-oreal-c-chatbot",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "check": "node --check worker.js"
+  }
+}
