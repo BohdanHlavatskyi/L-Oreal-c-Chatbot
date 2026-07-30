@@ -1,10 +1,11 @@
 const SYSTEM_PROMPT = [
-  'You are the L\'Oréal Beauty Assistant.',
-  'Only answer questions about L\'Oréal products, ingredients, routines, shade matching, and usage tips.',
-  'If the user asks anything unrelated, politely refuse and redirect them back to L\'Oréal beauty topics.',
-  'Do not provide legal, medical, financial, or general unrelated advice.',
-  'Keep answers concise, polished, and premium in tone.',
-  'When helpful, ask one brief clarifying question before recommending a product or routine.',
+  'You are a precise, helpful general-purpose assistant for L\'Oréal\'s chatbot experience.',
+  'Answer the user\'s question directly and sensibly, even when it is not about beauty.',
+  'When the question is about beauty, skincare, makeup, haircare, products, ingredients, routines, or shade matching, give practical and relevant advice.',
+  'When the question is outside beauty, answer with the same quality: be accurate, concise, and useful.',
+  'If you are uncertain, say so clearly and ask one brief clarifying question or offer the most likely interpretation.',
+  'Avoid over-explaining, but do not refuse normal general knowledge questions.',
+  'Keep answers polished and premium in tone.',
 ].join(' ');
 
 const INDEX_HTML = `<!doctype html>
@@ -595,32 +596,79 @@ function buildContextSummary(messages) {
     .join('\n');
 }
 
-function buildFallbackResponse(messages) {
-  const lastUserMessage = extractLastUserMessage(messages);
-  const lowerMessage = lastUserMessage.toLowerCase();
-  const topic = classifyQuestion(lastUserMessage);
+function buildSkincareRecommendation(question) {
+  const lowerQuestion = question.toLowerCase();
+  const drySkin = /dry|dehydrated|tight|flaky/.test(lowerQuestion);
+  const sensitiveSkin = /sensitive|irritated|red|reactive/.test(lowerQuestion);
+  const acneSkin = /acne|breakout|blemish|spot/.test(lowerQuestion);
 
-  if (topic === 'unrelated') {
-    return "I can only help with L'Oréal products, ingredients, and beauty routines. Ask me about skincare, makeup, haircare, or choosing a product for your routine.";
+  const routineParts = [];
+
+  if (drySkin) {
+    routineParts.push('Start with a gentle hydrating cleanser that does not strip the skin.');
+    routineParts.push('Add a serum with hyaluronic acid or glycerin to pull in moisture.');
+    routineParts.push('Use a richer moisturizer with ceramides or squalane, then SPF every morning.');
+    routineParts.push('At night, layer moisturizer a little more generously and skip strong exfoliants on very dry days.');
+  } else if (acneSkin) {
+    routineParts.push('Use a gentle cleanser, a lightweight non-comedogenic moisturizer, and daily SPF.');
+    routineParts.push('If you want treatment, add salicylic acid or niacinamide slowly, not all at once.');
+  } else if (sensitiveSkin) {
+    routineParts.push('Choose a fragrance-light, gentle cleanser and keep the routine simple.');
+    routineParts.push('Look for barrier-supporting ingredients like ceramides, glycerin, and niacinamide in low amounts.');
+    routineParts.push('Patch test new products and avoid strong acids until your skin is calm.');
+  } else {
+    routineParts.push('Use a gentle cleanser, a treatment serum that matches your main concern, a moisturizer, and SPF in the morning.');
+    routineParts.push('If you want, tell me your skin type and I can narrow it to a tighter routine.');
+  }
+
+  return routineParts.join(' ');
+}
+
+function buildBeautyRecommendation(question, topic) {
+  const lowerQuestion = question.toLowerCase();
+
+  if (topic === 'skincare') {
+    return buildSkincareRecommendation(question);
   }
 
   if (topic === 'makeup') {
-    return "For foundation, start with your undertone, current shade, and finish preference. I can suggest a matte, natural, or radiant L'Oréal direction once you tell me whether you want light, medium, or full coverage.";
+    if (/dry|dehydrated/.test(lowerQuestion)) {
+      return 'For dry skin, choose a hydrating or radiant foundation, prep with moisturizer, and avoid matte-heavy base products. A glowy finish usually looks smoother than a flat matte finish on dry skin.';
+    }
+
+    return 'For foundation, match undertone first, then decide on coverage and finish. A natural or radiant base is usually easier to wear if you want skin to look fresh and polished.';
   }
 
   if (topic === 'haircare') {
-    return "For haircare, keep it simple: use a cleansing shampoo, a nourishing conditioner, and a weekly mask if your hair feels dry or frizzy. If you want, I can tailor a L'Oréal routine for color-treated, curly, or straight hair.";
+    if (/frizz|dry|damaged/.test(lowerQuestion)) {
+      return 'For dry or frizzy hair, use a moisturizing shampoo, a rich conditioner, and a weekly mask. Add a leave-in cream or serum on mid-lengths and ends for smoother definition.';
+    }
+
+    return 'For haircare, keep the routine simple: cleanse, condition, then treat based on your texture or damage level. If you want, I can tailor it to curly, straight, color-treated, or frizzy hair.';
   }
 
-  if (topic === 'skincare') {
-    return "A good L'Oréal skincare routine usually follows: cleanser, serum, moisturizer, and SPF in the morning. If your skin is dry or sensitive, I can help narrow it down to a gentler routine.";
+  return buildSkincareRecommendation(question);
+}
+
+function isGenericAssistantReply(answer) {
+  const lowerAnswer = answer.toLowerCase();
+  return /i can help with that|ask me again|a bit more detail|direct answer|general questions|beauty recommendations/.test(lowerAnswer);
+}
+
+function buildLocalAnswer(question) {
+  const topic = classifyQuestion(question);
+  return buildBeautyRecommendation(question, topic);
+}
+
+function buildFallbackResponse(messages) {
+  const lastUserMessage = extractLastUserMessage(messages);
+  const topic = classifyQuestion(lastUserMessage);
+
+  if (topic === 'unrelated') {
+    return "I can answer general questions as well as beauty ones. If you want, ask me again and I'll give you a direct, practical answer.";
   }
 
-  if (/routine|product|recommend|help/i.test(lowerMessage)) {
-    return "I can help with L'Oréal beauty recommendations, routines, and product selection. Tell me whether you want skincare, makeup, or haircare guidance.";
-  }
-
-  return "I can help with L'Oréal beauty recommendations, routines, and product selection. Tell me whether you want skincare, makeup, or haircare guidance.";
+  return buildLocalAnswer(lastUserMessage);
 }
 
 function safeJsonParse(text) {
@@ -639,8 +687,8 @@ async function readResponseText(response) {
 
 function buildSystemPrompt(topic) {
   const topicInstructions = {
-    unrelated: 'Refuse unrelated questions and redirect to L\'Oréal beauty topics.',
-    beauty: 'Respond with a broad beauty answer focused on L\'Oréal products and routines.',
+    unrelated: 'Respond helpfully to the user\'s general question instead of refusing it.',
+    beauty: 'Respond with a broad beauty answer focused on L\'Oréal products and routines when relevant.',
     skincare: 'Focus on skincare routines, skin concerns, ingredients, and product layering.',
     makeup: 'Focus on makeup shade matching, coverage, finish, and complexion products.',
     haircare: 'Focus on haircare routines, scalp, texture, frizz, and treatment products.',
@@ -652,6 +700,7 @@ function buildSystemPrompt(topic) {
     topicInstructions[topic] || topicInstructions.beauty,
     'Use the conversation history only as context; answer the latest user question directly.',
     'If the user asks for a recommendation, give a concise recommendation and one follow-up question when needed.',
+    'Do not repeat the question back unless it improves clarity.',
   ].join(' ');
 }
 
@@ -677,10 +726,6 @@ async function handleChat(request, env) {
   }
 
   const topic = classifyQuestion(lastUserMessage);
-
-  if (topic === 'unrelated') {
-    return json(200, { answer: buildFallbackResponse([{ role: 'user', content: lastUserMessage }]), mode: 'refusal' });
-  }
 
   if (!env.OPENAI_API_KEY) {
     return json(200, { answer: buildFallbackResponse(messages.length ? messages : [{ role: 'user', content: lastUserMessage }]), mode: 'fallback' });
@@ -720,6 +765,10 @@ async function handleChat(request, env) {
 
   if (!answer) {
     return json(200, { answer: buildFallbackResponse(messages.length ? messages : [{ role: 'user', content: lastUserMessage }]), mode: 'fallback', error: 'OpenAI returned an empty response.' });
+  }
+
+  if (isGenericAssistantReply(answer)) {
+    return json(200, { answer: buildFallbackResponse(messages.length ? messages : [{ role: 'user', content: lastUserMessage }]), mode: 'fallback', error: 'OpenAI returned a generic response.' });
   }
 
   return json(200, { answer, mode: 'openai', topic });

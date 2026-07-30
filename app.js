@@ -10,10 +10,6 @@ const conversation = [];
 function classifyQuestion(question) {
   const lower = question.toLowerCase();
 
-  if (!/l'or[eé]al|loreal|skincare|skin|foundation|makeup|hair|haircare|serum|moisturizer|cleanser|spf|routine|shade|frizz|curl|shampoo|conditioner/.test(lower)) {
-    return 'unrelated';
-  }
-
   if (/foundation|shade|match|concealer|coverage|base|finish/.test(lower)) {
     return 'makeup';
   }
@@ -31,24 +27,37 @@ function classifyQuestion(question) {
 
 function buildLocalAnswer(question) {
   const topic = classifyQuestion(question);
+  const lower = question.toLowerCase();
 
-  if (topic === 'unrelated') {
-    return "I can only help with L'Oréal products, ingredients, and beauty routines. Ask me about skincare, makeup, haircare, or choosing a product for your routine.";
+  if (topic === 'skincare') {
+    if (/dry|dehydrated|tight|flaky/.test(lower)) {
+      return "For dry skin, use a gentle hydrating cleanser, a serum with hyaluronic acid or glycerin, a richer moisturizer with ceramides or squalane, and SPF in the morning. At night, keep the routine simple and avoid strong exfoliants on very dry days.";
+    }
+
+    if (/sensitive|irritated|red|reactive/.test(lower)) {
+      return "For sensitive skin, keep the routine minimal: a fragrance-light cleanser, a barrier-supporting moisturizer, and daily SPF. Patch test new products and introduce actives slowly.";
+    }
+
+    return "A solid skincare routine is cleanser, serum, moisturizer, and SPF in the morning. If you tell me your skin type or concern, I can narrow it down to a more specific routine.";
   }
 
   if (topic === 'makeup') {
+    if (/dry|dehydrated/.test(lower)) {
+      return "For dry skin, choose a hydrating or radiant foundation, prep with moisturizer, and avoid very matte base products. A softer, dewier finish usually looks smoother on dry skin.";
+    }
+
     return "For foundation, start with your undertone, current shade, and finish preference. I can suggest a matte, natural, or radiant L'Oréal direction once you tell me whether you want light, medium, or full coverage.";
   }
 
   if (topic === 'haircare') {
+    if (/dry|frizz|damaged/.test(lower)) {
+      return "For dry or frizzy hair, use a moisturizing shampoo, a rich conditioner, and a weekly mask. Add a leave-in cream or serum on mid-lengths and ends for smoother definition.";
+    }
+
     return "For haircare, keep it simple: use a cleansing shampoo, a nourishing conditioner, and a weekly mask if your hair feels dry or frizzy. If you want, I can tailor a L'Oréal routine for color-treated, curly, or straight hair.";
   }
 
-  if (topic === 'skincare') {
-    return "A good L'Oréal skincare routine usually follows: cleanser, serum, moisturizer, and SPF in the morning. If your skin is dry or sensitive, I can help narrow it down to a gentler routine.";
-  }
-
-  return "I can help with L'Oréal beauty recommendations, routines, and product selection. Tell me whether you want skincare, makeup, or haircare guidance.";
+  return "I can help with beauty recommendations, routines, and product selection, and I can also answer general questions. Ask me again with a bit more detail and I\'ll give you a direct answer.";
 }
 
 function setStatus(text) {
