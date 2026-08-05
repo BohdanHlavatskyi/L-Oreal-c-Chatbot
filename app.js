@@ -27,6 +27,7 @@ const PRODUCT_CATALOG = [
     keywords: ['hyaluronic acid', 'hydration', 'dry skin', 'serum', 'plump'],
     howToUse: 'Apply after cleansing and before moisturizer.',
     url: 'https://www.lorealparisusa.com/beauty-magazine/skincare/skin-care-essentials/hyaluronic-acid-skincare',
+    imageUrl: 'https://www.lorealparisusa.com/-/media/project/loreal/brand-sites/oap/americas/us/products/skin-care/face-serums/revitalift-triple-power-age-defying-serum/071249703212-t1.png',
   },
   {
     id: 'uv-defender',
@@ -37,6 +38,7 @@ const PRODUCT_CATALOG = [
     keywords: ['spf', 'sun protection', 'uv', 'daily protection', 'sunscreen'],
     howToUse: 'Use as the last step in the morning routine.',
     url: 'https://www.lorealparisusa.com/beauty-magazine/skincare/sun-care',
+    imageUrl: 'https://www.lorealparisusa.com/-/media/project/loreal/brand-sites/oap/americas/us/products/skin-care/facial-moisturizers/revitalift-derm-intensives-broad-spectrum-spf-50-invisible-uv-fluid/071249683491-t1.png',
   },
   {
     id: 'glycolic-gloss-shampoo',
@@ -47,6 +49,7 @@ const PRODUCT_CATALOG = [
     keywords: ['shine', 'gloss', 'hair', 'shampoo', 'smooth'],
     howToUse: 'Use on wet hair before conditioner or a treatment mask.',
     url: 'https://www.lorealparisusa.com/hair-care',
+    imageUrl: 'https://www.lorealparisusa.com/-/media/project/loreal/brand-sites/oap/americas/us/products/hair-care/shampoo/elvive-glycolic-gloss-shampoo/071249700853-t1.png',
   },
   {
     id: 'dream-lengths-mask',
@@ -57,6 +60,7 @@ const PRODUCT_CATALOG = [
     keywords: ['mask', 'damaged hair', 'dry ends', 'repair', 'lengths'],
     howToUse: 'Use once or twice weekly after shampoo.',
     url: 'https://www.lorealparisusa.com/hair-care/hair-care-treatments',
+    imageUrl: 'https://www.lorealparisusa.com/-/media/project/loreal/brand-sites/oap/americas/us/products/hair-care/hair-treatments/elvive-dream-lengths-no-haircut-cream-leave-in-conditioner/20-03-25/071249384466_t1-new.png',
   },
   {
     id: 'true-match-foundation',
@@ -67,6 +71,7 @@ const PRODUCT_CATALOG = [
     keywords: ['foundation', 'shade match', 'coverage', 'base', 'finish'],
     howToUse: 'Apply after skin prep and blend from the center outward.',
     url: 'https://www.lorealparisusa.com/makeup/face/foundation',
+    imageUrl: 'https://www.lorealparisusa.com/-/media/project/loreal/brand-sites/oap/americas/us/products/makeup/face/foundation-makeup/true-match-hyaluron-tinted-balm-foundation/3600524254056/3600524254056-t1-v2.png',
   },
   {
     id: 'infallible-concealer',
@@ -77,6 +82,7 @@ const PRODUCT_CATALOG = [
     keywords: ['concealer', 'coverage', 'brighten', 'spot', 'infallible'],
     howToUse: 'Tap onto targeted areas after foundation or use alone for spot coverage.',
     url: 'https://www.lorealparisusa.com/makeup/face/concealer',
+    imageUrl: 'https://www.lorealparisusa.com/-/media/project/loreal/brand-sites/oap/americas/us/products/makeup/face/concealer/infallible-full-wear-concealer-waterproof-full-coverage/320-porcelain/image_05-07-2024/071249382394-t1.png',
   },
   {
     id: 'telescopic-mascara',
@@ -87,6 +93,7 @@ const PRODUCT_CATALOG = [
     keywords: ['mascara', 'lift', 'lashes', 'eyes', 'definition'],
     howToUse: 'Sweep from roots to tips after complexion products are set.',
     url: 'https://www.lorealparisusa.com/makeup/eye/mascara',
+    imageUrl: 'https://www.lorealparisusa.com/-/media/project/loreal/brand-sites/oap/americas/us/products/makeup/eye/mascara/telescopic-original-mascara/black/image_03-06-2026/071249104729-t1.png',
   },
 ];
 
@@ -419,6 +426,45 @@ function createSelectedChip(product) {
   return chip;
 }
 
+function createProductMedia(product) {
+  const media = document.createElement('div');
+  media.className = 'product-media';
+
+  const image = document.createElement('img');
+  image.className = 'product-image';
+  image.src = product.imageUrl;
+  image.alt = product.name;
+  image.loading = 'lazy';
+  image.decoding = 'async';
+  media.appendChild(image);
+
+  const watermark = document.createElement('div');
+  watermark.className = 'product-watermark';
+
+  const watermarkMark = document.createElement('span');
+  watermarkMark.className = 'product-watermark-mark';
+  watermarkMark.textContent = 'L';
+  watermark.appendChild(watermarkMark);
+
+  const watermarkText = document.createElement('div');
+  watermarkText.className = 'product-watermark-text';
+
+  const watermarkBrand = document.createElement('span');
+  watermarkBrand.className = 'product-watermark-brand';
+  watermarkBrand.textContent = "L'Oréal Paris";
+  watermarkText.appendChild(watermarkBrand);
+
+  const watermarkCopy = document.createElement('span');
+  watermarkCopy.className = 'product-watermark-copy';
+  watermarkCopy.textContent = '© L\'Oréal Paris official image';
+  watermarkText.appendChild(watermarkCopy);
+
+  watermark.appendChild(watermarkText);
+  media.appendChild(watermark);
+
+  return media;
+}
+
 function renderSelectedTray() {
   const selectedProducts = getSelectedProducts();
   selectedList.innerHTML = '';
@@ -487,6 +533,7 @@ function createProductCard(product) {
   badge.textContent = isSelected ? 'Selected' : 'Tap to select';
   head.appendChild(badge);
 
+  card.appendChild(createProductMedia(product));
   card.appendChild(head);
 
   const summary = document.createElement('p');
