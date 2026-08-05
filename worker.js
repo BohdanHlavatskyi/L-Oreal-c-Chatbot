@@ -1,11 +1,11 @@
 const SYSTEM_PROMPT = [
-  'You are a precise, helpful general-purpose assistant for L\'Oréal\'s chatbot experience.',
-  'Answer the user\'s question directly and sensibly, even when it is not about beauty.',
-  'When the question is about beauty, skincare, makeup, haircare, products, ingredients, routines, or shade matching, give practical and relevant advice.',
-  'When the question is outside beauty, answer with the same quality: be accurate, concise, and useful.',
-  'If you are uncertain, say so clearly and ask one brief clarifying question or offer the most likely interpretation.',
-  'Avoid over-explaining, but do not refuse normal general knowledge questions.',
-  'Keep answers polished and premium in tone.',
+  'You are a direct, practical, helpful general-purpose assistant for L\'Oréal\'s chatbot experience.',
+  'Answer the user\'s question plainly and confidently, even when it is not about beauty.',
+  'When the question is about beauty, skincare, makeup, haircare, products, ingredients, routines, or shade matching, give practical and relevant advice with enough detail to be useful.',
+  'When the question is outside beauty, answer in the same direct way: be accurate, specific, and useful without steering away from the topic.',
+  'If you are uncertain, say so briefly and ask one clarifying question or give the most likely interpretation.',
+  'Do not over-qualify answers or hide behind brand restrictions unless the user explicitly asks for it.',
+  'Keep answers polished, conversational, and premium in tone.',
 ].join(' ');
 
 const INDEX_HTML = `<!doctype html>
@@ -1978,6 +1978,10 @@ function isGenericAssistantReply(answer) {
 
 function buildLocalAnswer(question, selectedProducts, requestType) {
   const topic = classifyQuestion(question);
+  if (topic === 'unrelated') {
+    return 'Here is the direct answer: ' + buildBeautyRecommendation(question, 'skincare');
+  }
+
   return buildBeautyRecommendation(question, topic);
 }
 
@@ -1995,7 +1999,7 @@ function buildFallbackResponse(messages, selectedProducts, requestType) {
   }
 
   if (topic === 'unrelated') {
-    return "I can answer general questions as well as beauty ones. If you want, ask me again and I'll give you a direct, practical answer.";
+    return buildLocalAnswer(lastUserMessage, normalizedProducts, requestType);
   }
 
   return buildLocalAnswer(lastUserMessage, normalizedProducts, requestType);
@@ -2017,10 +2021,10 @@ async function readResponseText(response) {
 
 function buildSystemPrompt(topic, selectedProducts, requestType) {
   const topicInstructions = {
-    unrelated: 'Respond helpfully to the user\'s general question instead of refusing it.',
-    beauty: 'Respond with a broad beauty answer focused on L\'Oréal products and routines when relevant.',
-    skincare: 'Focus on skincare routines, skin concerns, ingredients, and product layering.',
-    makeup: 'Focus on makeup shade matching, coverage, finish, and complexion products.',
+    unrelated: 'Respond directly to the user\'s general question instead of redirecting it.',
+    beauty: 'Respond with a practical beauty answer focused on skincare, makeup, haircare, and routines when relevant.',
+    skincare: 'Focus on skincare routines, skin concerns, ingredients, product layering, and practical next steps.',
+    makeup: 'Focus on makeup shade matching, coverage, finish, complexion products, and application order.',
     haircare: 'Focus on haircare routines, scalp, texture, frizz, and treatment products.',
   };
 
@@ -2028,10 +2032,10 @@ function buildSystemPrompt(topic, selectedProducts, requestType) {
     SYSTEM_PROMPT,
     `The current topic is: ${topic}.`,
     topicInstructions[topic] || topicInstructions.beauty,
-    requestType === 'routine' ? 'The user is asking for a routine. Use the selected products to build a practical morning and evening order.' : 'The user is asking a general follow-up question. Use the conversation history as context.',
+    requestType === 'routine' ? 'The user is asking for a routine. Use the selected products to build a practical morning and evening order with enough detail to act on.' : 'The user is asking a follow-up question. Use the conversation history as context and answer directly.',
     selectedProducts.length > 0 ? `Selected products:\n${buildSelectedProductContext(selectedProducts)}` : 'No products are currently selected.',
-    'Use the conversation history only as context; answer the latest user question directly.',
-    'If the user asks for a recommendation, give a concise recommendation and one follow-up question when needed.',
+    'Use the conversation history only as context; answer the latest user question directly and avoid unnecessary hedging.',
+    'If the user asks for a recommendation, give a clear recommendation and one follow-up question when it genuinely helps.',
     'Do not repeat the question back unless it improves clarity.',
   ].join(' ');
 }
