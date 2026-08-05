@@ -17,12 +17,14 @@ L'Oréal-inspired chatbot website built for Cloudflare Workers and the OpenAI AP
 	`wrangler secret put OPENAI_API_KEY`
 3. Optionally set a model override:
 	`wrangler secret put OPENAI_MODEL`
-4. Start the app locally:
+4. Define `window.WORKER_URL` to the full Worker URL if the frontend is hosted separately from the Worker, for example `https://<your-worker>.workers.dev`.
+5. Start the app locally:
 	`npm run dev`
-5. Deploy when ready:
+6. Deploy when ready:
 	`npm run deploy`
 
 ## Notes
 
 - The browser only talks to the Worker at `/api/chat`.
+- If the frontend is served from a different origin, set `window.WORKER_URL` so the browser posts to the Worker origin instead of the current site.
 - The Worker calls OpenAI on the server, which keeps the API key private.

@@ -3,27 +3,70 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>L'Oréal AI Beauty Assistant</title>
+    <title>L'Oréal AI Routine Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
     <main class="page-shell">
-      <section class="hero">
-        <div class="brand-lockup" aria-label="L'Oréal logo">
-          <div class="brand-mark">L</div>
-          <div>
-            <p class="eyebrow">L'Oréal Paris</p>
-            <h1>AI Beauty Assistant</h1>
+      <section class="catalog-panel" aria-labelledby="studio-title">
+        <header class="hero">
+          <div class="hero-topline">
+            <div class="brand-lockup" aria-label="L'Oréal logo">
+              <div class="brand-mark">L</div>
+              <div>
+                <p class="eyebrow">L'Oréal Paris</p>
+                <h1 id="studio-title">AI Routine Studio</h1>
+              </div>
+            </div>
+            <button class="ghost-button" type="button" id="rtlToggle" aria-pressed="false">RTL</button>
           </div>
-        </div>
-        <p class="hero-copy">
-          Ask about beauty, routines, and general questions. The assistant keeps your API key routed through Cloudflare Worker.
-        </p>
-        <div class="hero-pills" aria-label="Suggested topics">
-          <button type="button" data-suggest="Recommend a skincare routine for dry skin using L'Oréal products.">Dry skin routine</button>
-          <button type="button" data-suggest="Help me choose a L'Oréal foundation shade and finish.">Foundation match</button>
-          <button type="button" data-suggest="Build a simple L'Oréal haircare routine for frizz control.">Haircare routine</button>
-        </div>
+          <p class="hero-copy">
+            Select products, generate a routine, and keep asking follow-up questions. The assistant runs through a Cloudflare Worker so your API key stays private.
+          </p>
+          <div class="hero-pills" aria-label="Suggested prompts">
+            <button type="button" data-suggest="Build a morning routine for dry skin using the selected products.">Dry skin routine</button>
+            <button type="button" data-suggest="Help me mix skincare and makeup products into one polished routine.">Routine mix</button>
+            <button type="button" data-suggest="What should I change if my hair feels frizzy and brittle?">Hair repair</button>
+          </div>
+        </header>
+
+        <section class="product-lab" aria-labelledby="product-lab-title">
+          <div class="product-toolbar">
+            <div>
+              <p class="eyebrow">Product Lab</p>
+              <h2 id="product-lab-title">Choose products and shape the routine</h2>
+            </div>
+            <label class="search-field" for="productSearch">
+              <span class="sr-only">Search products</span>
+              <input id="productSearch" type="search" placeholder="Search by name or keyword" autocomplete="off" />
+            </label>
+          </div>
+
+          <div class="filter-row" id="categoryFilters" aria-label="Product categories">
+            <button type="button" class="filter-chip is-active" data-category="all">All</button>
+            <button type="button" class="filter-chip" data-category="skincare">Skincare</button>
+            <button type="button" class="filter-chip" data-category="makeup">Makeup</button>
+            <button type="button" class="filter-chip" data-category="haircare">Haircare</button>
+            <button type="button" class="filter-chip" data-category="spf">SPF</button>
+          </div>
+
+          <section class="selected-tray" aria-labelledby="selected-products-title">
+            <div class="selected-tray-head">
+              <div>
+                <p class="eyebrow">Selection</p>
+                <h3 id="selected-products-title">Selected products</h3>
+              </div>
+              <button class="text-button" type="button" id="clearSelected">Clear all</button>
+            </div>
+            <div id="selectedList" class="selected-list" aria-live="polite"></div>
+            <button class="primary-action" type="button" id="generateRoutine">Generate Routine</button>
+          </section>
+
+          <div class="product-grid" id="productGrid" aria-live="polite"></div>
+        </section>
       </section>
 
       <section class="chat-card" aria-label="Chat conversation">
@@ -34,15 +77,15 @@
 
         <div class="transcript" id="transcript">
           <article class="system-note">
-            <p>Try asking for a product recommendation, a routine, or a general question.</p>
+            <p>Choose products on the left, generate a routine, then keep the chat going with follow-up questions. Product selections persist after reload.</p>
           </article>
         </div>
 
         <form class="composer" id="composer">
           <label class="sr-only" for="question">Your question</label>
-          <textarea id="question" name="question" rows="2" placeholder="Ask about L'Oréal products or routines"></textarea>
+          <textarea id="question" name="question" rows="2" placeholder="Ask about products, routines, or current beauty guidance"></textarea>
           <div class="composer-actions">
-            <p class="hint">The assistant remembers the conversation during this session.</p>
+            <p class="hint">The assistant remembers the conversation during this session and can cite current sources when available.</p>
             <button type="submit" id="send">Send</button>
           </div>
         </form>
