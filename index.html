@@ -21,7 +21,22 @@
                 <h1 id="studio-title">AI Routine Studio</h1>
               </div>
             </div>
-            <button class="ghost-button" type="button" id="rtlToggle" aria-pressed="false">RTL</button>
+            <div style="display:flex;gap:10px;align-items:center;">
+              <label for="languageSelect" class="sr-only">Select language</label>
+              <select id="languageSelect" aria-label="Language selector" onchange="(window.translateUI||window.setLanguage||(()=>{}))(this.value)">
+                <option value="en" selected>English</option>
+                <option value="es">Español</option>
+                <option value="de">Deutsch</option>
+                <option value="pl">Polski</option>
+                <option value="fr">Français</option>
+                <option value="uk">Українська</option>
+                <option value="ar">العربية</option>
+                <option value="zh">中文</option>
+                <option value="ja">日本語</option>
+                <option value="ko">한국어</option>
+              </select>
+              <button class="ghost-button" type="button" id="rtlToggle" aria-pressed="false">RTL</button>
+            </div>
           </div>
           <p class="hero-copy">
             Select products, generate a routine, and keep asking follow-up questions. The assistant runs through a Cloudflare Worker so your API key stays private.

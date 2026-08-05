@@ -811,3 +811,565 @@ setRtlMode(state.rtl);
 renderProducts();
 renderSelectedTray();
 setStatus('Ready');
+
+/*
+  translateUI(language)
+  - language: one of 'en','es','de','pl','fr','uk','ar','zh','ja','ko'
+  Call this function to update interface strings to the chosen language.
+  This function updates visible UI text only; it does not modify product data.
+*/
+const TRANSLATIONS = {
+  en: {
+    title: "L'Oréal AI Routine Studio",
+    studioTitle: 'AI Routine Studio',
+    heroCopy: 'Select products, generate a routine, and keep asking follow-up questions. The assistant runs through a Cloudflare Worker so your API key stays private.',
+    pills: [
+      { label: 'Dry skin routine', prompt: 'Build a morning routine for dry skin using the selected products.' },
+      { label: 'Routine mix', prompt: 'Help me mix skincare and makeup products into one polished routine.' },
+      { label: 'Hair repair', prompt: 'What should I change if my hair feels frizzy and brittle?' },
+    ],
+    productLabEyebrow: 'Product Lab',
+    productLabTitle: 'Choose products and shape the routine',
+    productSearchPlaceholder: 'Search by name or keyword',
+    categories: { all: 'All', skincare: 'Skincare', makeup: 'Makeup', haircare: 'Haircare', spf: 'SPF' },
+    selectionEyebrow: 'Selection',
+    selectedProductsTitle: 'Selected products',
+    clearAll: 'Clear all',
+    generateRoutine: 'Generate Routine',
+    conversation: 'Conversation',
+    statusReady: 'Ready',
+    systemNote: 'Choose products on the left, generate a routine, then keep the chat going with follow-up questions. Product selections persist after reload.',
+    composerPlaceholder: 'Ask about products, routines, or current beauty guidance',
+    hintText: 'The assistant remembers the conversation during this session and can cite current sources when available.',
+    sendButton: 'Send',
+    emptyProducts: 'No products match the current search or category. Try a broader keyword.',
+    emptySelected: 'No products selected yet. Tap a product card to add it here.',
+    viewDescription: 'View description',
+    hideDescription: 'Hide description',
+    removeButton: 'Remove',
+    selectedBadge: 'Selected',
+    tapToSelect: 'Tap to select',
+    sourcesTitle: 'Sources',
+    youLabel: 'You',
+    assistantLabel: "L'Oréal Assistant",
+    rtlLabel: 'RTL',
+    ltrLabel: 'LTR',
+    thinking: 'Thinking...',
+    draftingResponse: 'Drafting response',
+    localAnswer: 'Local answer',
+    answered: 'Answered',
+    answeredLocally: 'Answered locally',
+    consulting: 'Consulting OpenAI',
+    buildingRoutine: 'Building routine',
+  },
+  es: {
+    title: 'Estudio de Rutinas IA de L\'Oréal',
+    studioTitle: 'Estudio de Rutinas IA',
+    heroCopy: 'Selecciona productos, genera una rutina y continúa con preguntas de seguimiento. El asistente se ejecuta en un Cloudflare Worker para mantener tu clave API privada.',
+    pills: [
+      { label: 'Rutina para piel seca', prompt: 'Crea una rutina matutina para piel seca usando los productos seleccionados.' },
+      { label: 'Mezcla de rutina', prompt: 'Ayúdame a combinar productos de cuidado de la piel y maquillaje en una rutina pulida.' },
+      { label: 'Reparación capilar', prompt: '¿Qué debo cambiar si mi cabello está encrespado y quebradizo?' },
+    ],
+    productLabEyebrow: 'Laboratorio de productos',
+    productLabTitle: 'Elige productos y define la rutina',
+    productSearchPlaceholder: 'Buscar por nombre o palabra clave',
+    categories: { all: 'Todos', skincare: 'Cuidado de la piel', makeup: 'Maquillaje', haircare: 'Cuidado del cabello', spf: 'SPF' },
+    selectionEyebrow: 'Selección',
+    selectedProductsTitle: 'Productos seleccionados',
+    clearAll: 'Borrar todo',
+    generateRoutine: 'Generar rutina',
+    conversation: 'Conversación',
+    statusReady: 'Listo',
+    systemNote: 'Elige productos a la izquierda, genera una rutina y continúa el chat con preguntas de seguimiento. Las selecciones de productos persisten tras recargar.',
+    composerPlaceholder: 'Pregunta sobre productos, rutinas o consejos de belleza actuales',
+    hintText: 'El asistente recuerda la conversación durante esta sesión y puede citar fuentes actuales cuando estén disponibles.',
+    sendButton: 'Enviar',
+    emptyProducts: 'Ningún producto coincide con la búsqueda o categoría. Prueba una palabra clave más amplia.',
+    emptySelected: 'Aún no hay productos. Toca una tarjeta para añadirlos aquí.',
+    viewDescription: 'Ver descripción',
+    hideDescription: 'Ocultar descripción',
+    removeButton: 'Eliminar',
+    selectedBadge: 'Seleccionado',
+    tapToSelect: 'Toca para seleccionar',
+    sourcesTitle: 'Fuentes',
+    youLabel: 'Tú',
+    assistantLabel: 'Asistente de L\'Oréal',
+    rtlLabel: 'RTL',
+    ltrLabel: 'LTR',
+    thinking: 'Pensando...',
+    draftingResponse: 'Redactando respuesta',
+    localAnswer: 'Respuesta local',
+    answered: 'Respondido',
+    answeredLocally: 'Respondido localmente',
+    consulting: 'Consultando OpenAI',
+    buildingRoutine: 'Generando rutina',
+  },
+  de: {
+    title: "L'Oréal KI-Routinen-Studio",
+    studioTitle: 'KI-Routinen-Studio',
+    heroCopy: 'Wähle Produkte, generiere eine Routine und stelle Folgefragen. Der Assistent läuft in einem Cloudflare Worker, damit dein API-Schlüssel privat bleibt.',
+    pills: [
+      { label: 'Routine für trockene Haut', prompt: 'Erstelle eine Morgenroutine für trockene Haut mit den ausgewählten Produkten.' },
+      { label: 'Routine-Mix', prompt: 'Hilf mir, Hautpflege- und Make-up-Produkte in einer harmonischen Routine zu kombinieren.' },
+      { label: 'Haarreparatur', prompt: 'Was sollte ich ändern, wenn mein Haar kraus und brüchig ist?' },
+    ],
+    productLabEyebrow: 'Produktlabor',
+    productLabTitle: 'Wähle Produkte und gestalte die Routine',
+    productSearchPlaceholder: 'Nach Name oder Stichwort suchen',
+    categories: { all: 'Alle', skincare: 'Hautpflege', makeup: 'Make-up', haircare: 'Haarpflege', spf: 'SPF' },
+    selectionEyebrow: 'Auswahl',
+    selectedProductsTitle: 'Ausgewählte Produkte',
+    clearAll: 'Alles löschen',
+    generateRoutine: 'Routine erstellen',
+    conversation: 'Unterhaltung',
+    statusReady: 'Bereit',
+    systemNote: 'Wähle links Produkte, generiere eine Routine und setze das Gespräch mit Folgefragen fort. Produktauswahlen bleiben nach dem Neuladen erhalten.',
+    composerPlaceholder: 'Frage zu Produkten, Routinen oder aktuellen Beauty-Empfehlungen',
+    hintText: 'Der Assistent merkt sich die Unterhaltung während dieser Sitzung und kann aktuelle Quellen angeben, wenn verfügbar.',
+    sendButton: 'Senden',
+    emptyProducts: 'Keine Produkte passen zur Suche oder Kategorie. Versuche ein allgemeineres Stichwort.',
+    emptySelected: 'Noch keine Produkte ausgewählt. Tippe eine Produktkarte an, um sie hinzuzufügen.',
+    viewDescription: 'Beschreibung anzeigen',
+    hideDescription: 'Beschreibung verbergen',
+    removeButton: 'Entfernen',
+    selectedBadge: 'Ausgewählt',
+    tapToSelect: 'Tippen zum Auswählen',
+    sourcesTitle: 'Quellen',
+    youLabel: 'Du',
+    assistantLabel: "L'Oréal Assistent",
+    rtlLabel: 'RTL',
+    ltrLabel: 'LTR',
+    thinking: 'Denke...',
+    draftingResponse: 'Antwort wird erstellt',
+    localAnswer: 'Lokale Antwort',
+    answered: 'Beantwortet',
+    answeredLocally: 'Lokal beantwortet',
+    consulting: 'OpenAI wird befragt',
+    buildingRoutine: 'Routine wird erstellt',
+  },
+  fr: {
+    title: "Studio de Routine IA L'Oréal",
+    studioTitle: 'Studio de Routine IA',
+    heroCopy: 'Sélectionnez des produits, générez une routine et posez des questions de suivi. L\'assistant fonctionne via un Cloudflare Worker pour garder votre clé API privée.',
+    pills: [
+      { label: 'Routine peau sèche', prompt: 'Créez une routine du matin pour peau sèche en utilisant les produits sélectionnés.' },
+      { label: 'Mélange de routine', prompt: 'Aidez-moi à combiner soins et maquillage en une routine soignée.' },
+      { label: 'Réparation capillaire', prompt: 'Que dois-je changer si mes cheveux sont secs et cassants ?' },
+    ],
+    productLabEyebrow: 'Laboratoire produit',
+    productLabTitle: 'Choisissez des produits et façonnez la routine',
+    productSearchPlaceholder: 'Rechercher par nom ou mot-clé',
+    categories: { all: 'Tous', skincare: 'Soin', makeup: 'Maquillage', haircare: 'Soin des cheveux', spf: 'SPF' },
+    selectionEyebrow: 'Sélection',
+    selectedProductsTitle: 'Produits sélectionnés',
+    clearAll: 'Tout effacer',
+    generateRoutine: 'Générer la routine',
+    conversation: 'Conversation',
+    statusReady: 'Prêt',
+    systemNote: 'Choisissez des produits à gauche, générez une routine, puis poursuivez la conversation avec des questions de suivi. Les sélections persistent après le rechargement.',
+    composerPlaceholder: 'Demandez sur les produits, routines ou conseils beauté actuels',
+    hintText: 'L\'assistant retient la conversation durant cette session et peut citer des sources lorsqu\'elles sont disponibles.',
+    sendButton: 'Envoyer',
+    emptyProducts: 'Aucun produit ne correspond à la recherche ou à la catégorie. Essayez un mot-clé plus large.',
+    emptySelected: 'Aucun produit sélectionné pour le moment. Touchez une carte pour l\'ajouter ici.',
+    viewDescription: 'Voir la description',
+    hideDescription: 'Masquer la description',
+    removeButton: 'Supprimer',
+    selectedBadge: 'Sélectionné',
+    tapToSelect: 'Touchez pour sélectionner',
+    sourcesTitle: 'Sources',
+    youLabel: 'Vous',
+    assistantLabel: "Assistant L'Oréal",
+    rtlLabel: 'RTL',
+    ltrLabel: 'LTR',
+    thinking: 'Réflexion en cours...',
+    draftingResponse: 'Rédaction de la réponse',
+    localAnswer: 'Réponse locale',
+    answered: 'Répondu',
+    answeredLocally: 'Répondu localement',
+    consulting: 'Consultation OpenAI',
+    buildingRoutine: 'Construction de la routine',
+  },
+  pl: {
+    title: 'Studio Rutyn AI L\'Oréal',
+    studioTitle: 'Studio Rutyn AI',
+    heroCopy: 'Wybierz produkty, wygeneruj rutynę i zadawaj dalsze pytania. Asystent działa w Cloudflare Worker, aby klucz API pozostał prywatny.',
+    pills: [
+      { label: 'Rutyna dla suchej skóry', prompt: 'Stwórz poranną rutynę dla suchej skóry używając wybranych produktów.' },
+      { label: 'Mieszanka rutyn', prompt: 'Pomóż mi połączyć pielęgnację i makijaż w jedną uporządkowaną rutynę.' },
+      { label: 'Naprawa włosów', prompt: 'Co powinienem zmienić, jeśli moje włosy są spuszone i łamliwe?' },
+    ],
+    productLabEyebrow: 'Laboratorium produktów',
+    productLabTitle: 'Wybierz produkty i ukształtuj rutynę',
+    productSearchPlaceholder: 'Szukaj po nazwie lub słowie kluczowym',
+    categories: { all: 'Wszystkie', skincare: 'Pielęgnacja', makeup: 'Makijaż', haircare: 'Pielęgnacja włosów', spf: 'SPF' },
+    selectionEyebrow: 'Wybór',
+    selectedProductsTitle: 'Wybrane produkty',
+    clearAll: 'Wyczyść wszystkie',
+    generateRoutine: 'Generuj rutynę',
+    conversation: 'Rozmowa',
+    statusReady: 'Gotowe',
+    systemNote: 'Wybierz produkty po lewej, wygeneruj rutynę, a następnie kontynuuj czat pytaniami uzupełniającymi. Wybory produktów pozostają po przeładowaniu.',
+    composerPlaceholder: 'Zapytaj o produkty, rutyny lub aktualne porady kosmetyczne',
+    hintText: 'Asystent pamięta rozmowę podczas tej sesji i może cytować dostępne źródła.',
+    sendButton: 'Wyślij',
+    emptyProducts: 'Żadne produkty nie pasują do bieżącego wyszukiwania lub kategorii. Spróbuj szerszego słowa kluczowego.',
+    emptySelected: 'Brak wybranych produktów. Stuknij kartę produktu, aby dodać ją tutaj.',
+    viewDescription: 'Pokaż opis',
+    hideDescription: 'Ukryj opis',
+    removeButton: 'Usuń',
+    selectedBadge: 'Wybrane',
+    tapToSelect: 'Stuknij, aby wybrać',
+    sourcesTitle: 'Źródła',
+    youLabel: 'Ty',
+    assistantLabel: "Asystent L'Oréal",
+    rtlLabel: 'RTL',
+    ltrLabel: 'LTR',
+    thinking: 'Myślę...',
+    draftingResponse: 'Tworzenie odpowiedzi',
+    localAnswer: 'Odpowiedź lokalna',
+    answered: 'Odpowiedziano',
+    answeredLocally: 'Odpowiedziano lokalnie',
+    consulting: 'Konsultacja z OpenAI',
+    buildingRoutine: 'Tworzenie rutyny',
+  },
+  uk: {
+    title: 'Студія рутин ШІ L\'Oréal',
+    studioTitle: 'Студія рутин ШІ',
+    heroCopy: 'Виберіть продукти, згенеруйте рутину та ставте подальші питання. Асистент працює в Cloudflare Worker, тому ваш API-ключ залишається приватним.',
+    pills: [
+      { label: 'Рутина для сухої шкіри', prompt: 'Створіть ранкову рутину для сухої шкіри з використанням обраних продуктів.' },
+      { label: 'Змішана рутина', prompt: 'Допоможіть мені поєднати догляд за шкірою та макіяж в одну акуратну рутину.' },
+      { label: 'Відновлення волосся', prompt: 'Що змінити, якщо волосся пухнасте і ламке?' },
+    ],
+    productLabEyebrow: 'Лабораторія продуктів',
+    productLabTitle: 'Оберіть продукти та сформуйте рутину',
+    productSearchPlaceholder: 'Пошук за назвою або ключовим словом',
+    categories: { all: 'Усі', skincare: 'Догляд', makeup: 'Макіяж', haircare: 'Догляд за волоссям', spf: 'SPF' },
+    selectionEyebrow: 'Вибір',
+    selectedProductsTitle: 'Вибрані продукти',
+    clearAll: 'Очистити всі',
+    generateRoutine: 'Згенерувати рутину',
+    conversation: 'Розмова',
+    statusReady: 'Готово',
+    systemNote: 'Оберіть продукти зліва, згенеруйте рутину, а потім продовжуйте чат подальшими питаннями. Вибір продуктів зберігається після оновлення.',
+    composerPlaceholder: 'Питайте про продукти, рутини або поточні поради з догляду',
+    hintText: 'Асистент пам\'ятає розмову під час цієї сесії і може посилатися на джерела, коли вони доступні.',
+    sendButton: 'Надіслати',
+    emptyProducts: 'Жоден продукт не відповідає поточному пошуку або категорії. Спробуйте інший ключовий запит.',
+    emptySelected: 'Поки що немає вибраних продуктів. Натисніть на картку, щоб додати її сюди.',
+    viewDescription: 'Переглянути опис',
+    hideDescription: 'Приховати опис',
+    removeButton: 'Видалити',
+    selectedBadge: 'Вибрано',
+    tapToSelect: 'Натисніть, щоб вибрати',
+    sourcesTitle: 'Джерела',
+    youLabel: 'Ви',
+    assistantLabel: "Асистент L'Oréal",
+    rtlLabel: 'RTL',
+    ltrLabel: 'LTR',
+    thinking: 'Думаю...',
+    draftingResponse: 'Підготовка відповіді',
+    localAnswer: 'Локальна відповідь',
+    answered: 'Відповілено',
+    answeredLocally: 'Відповідно локально',
+    consulting: 'Консультація OpenAI',
+    buildingRoutine: 'Створення рутини',
+  },
+  ar: {
+    title: 'ستوديو الروتين بالذكاء الاصطناعي من L\'Oréal',
+    studioTitle: 'ستوديو الروتين بالذكاء الاصطناعي',
+    heroCopy: 'اختر المنتجات، أنشئ روتينًا واستمر بطرح الأسئلة. يعمل المساعد عبر Cloudflare Worker للحفاظ على خصوصية مفتاح API الخاص بك.',
+    pills: [
+      { label: 'روتين للبشرة الجافة', prompt: 'إنشئ روتينًا صباحيًا للبشرة الجافة باستخدام المنتجات المحددة.' },
+      { label: 'مزيج روتين', prompt: 'ساعدني في مزج منتجات العناية والمكياج في روتين متناسق.' },
+      { label: 'إصلاح الشعر', prompt: 'ما الذي يجب تغييره إذا كان شعري متجعدًا وهشًا؟' },
+    ],
+    productLabEyebrow: 'مختبر المنتج',
+    productLabTitle: 'اختر المنتجات وشكّل الروتين',
+    productSearchPlaceholder: 'البحث حسب الاسم أو الكلمة المفتاحية',
+    categories: { all: 'الكل', skincare: 'العناية بالبشرة', makeup: 'المكياج', haircare: 'العناية بالشعر', spf: 'حماية من الشمس' },
+    selectionEyebrow: 'الاختيارات',
+    selectedProductsTitle: 'المنتجات المختارة',
+    clearAll: 'مسح الكل',
+    generateRoutine: 'إنشاء روتين',
+    conversation: 'المحادثة',
+    statusReady: 'جاهز',
+    systemNote: 'اختر المنتجات على اليسار، أنشئ روتينًا، ثم واصل الدردشة مع أسئلة متابعة. تظل اختيارات المنتجات بعد إعادة التحميل.',
+    composerPlaceholder: 'اسأل عن المنتجات أو الروتينات أو إرشادات الجمال الحالية',
+    hintText: 'يتذكر المساعد المحادثة خلال هذه الجلسة ويمكنه الاستشهاد بالمصادر المتاحة عند توفرها.',
+    sendButton: 'إرسال',
+    emptyProducts: 'لا تتطابق أي منتجات مع البحث أو الفئة الحالية. جرب كلمة مفتاحية أوسع.',
+    emptySelected: 'لم يتم اختيار منتجات بعد. اضغط على بطاقة المنتج لإضافتها هنا.',
+    viewDescription: 'عرض الوصف',
+    hideDescription: 'إخفاء الوصف',
+    removeButton: 'إزالة',
+    selectedBadge: 'محدد',
+    tapToSelect: 'انقر للاختيار',
+    sourcesTitle: 'المصادر',
+    youLabel: 'أنت',
+    assistantLabel: 'مساعد L\'Oréal',
+    rtlLabel: 'RTL',
+    ltrLabel: 'LTR',
+    thinking: 'جارٍ التفكير...',
+    draftingResponse: 'جاري صياغة الرد',
+    localAnswer: 'إجابة محلية',
+    answered: 'تم الرد',
+    answeredLocally: 'تم الرد محليًا',
+    consulting: 'استشارة OpenAI',
+    buildingRoutine: 'بناء الروتين',
+  },
+  zh: {
+    title: "L'Oréal 人工智能护理方案工作室",
+    studioTitle: '人工智能护理方案工作室',
+    heroCopy: '选择产品、生成护理方案，并继续提问。助理在 Cloudflare Worker 中运行，以保护您的 API 密钥。',
+    pills: [
+      { label: '干性皮肤方案', prompt: '使用所选产品为干性皮肤创建早晨护理方案。' },
+      { label: '方案混合', prompt: '帮助我将护肤和化妆品组合成一个精致的方案。' },
+      { label: '头发修复', prompt: '如果我的头发毛躁且易断，应改变什么？' },
+    ],
+    productLabEyebrow: '产品实验室',
+    productLabTitle: '选择产品并设计护理方案',
+    productSearchPlaceholder: '按名称或关键词搜索',
+    categories: { all: '所有', skincare: '护肤', makeup: '彩妆', haircare: '护发', spf: '防晒' },
+    selectionEyebrow: '已选',
+    selectedProductsTitle: '已选择的产品',
+    clearAll: '清除全部',
+    generateRoutine: '生成方案',
+    conversation: '对话',
+    statusReady: '就绪',
+    systemNote: '在左侧选择产品，生成护理方案，然后继续通过后续问题与聊天互动。产品选择在刷新后仍会保留。',
+    composerPlaceholder: '询问产品、方案或当前美容建议',
+    hintText: '助理会在本次会话中记住对话，并在可用时引用当前来源。',
+    sendButton: '发送',
+    emptyProducts: '没有产品符合当前搜索或类别。试试更广泛的关键词。',
+    emptySelected: '尚未选择任何产品。点击产品卡以将其添加到此处。',
+    viewDescription: '查看说明',
+    hideDescription: '隐藏说明',
+    removeButton: '移除',
+    selectedBadge: '已选',
+    tapToSelect: '点按以选择',
+    sourcesTitle: '来源',
+    youLabel: '您',
+    assistantLabel: "L'Oréal 助手",
+    rtlLabel: 'RTL',
+    ltrLabel: 'LTR',
+    thinking: '思考中...',
+    draftingResponse: '生成回复中',
+    localAnswer: '本地答案',
+    answered: '已答复',
+    answeredLocally: '本地答复',
+    consulting: '正在咨询 OpenAI',
+    buildingRoutine: '生成方案中',
+  },
+  ja: {
+    title: "L'Oréal AI ルーティンスタジオ",
+    studioTitle: 'AI ルーティンスタジオ',
+    heroCopy: '製品を選んでルーティンを生成し、フォローアップの質問を続けてください。アシスタントは Cloudflare Worker 上で動作し、API キーを保護します。',
+    pills: [
+      { label: '乾燥肌のルーティン', prompt: '選択した製品を使って、乾燥肌向けの朝のルーティンを作成してください。' },
+      { label: 'ルーティンの組み合わせ', prompt: 'スキンケアとメイクを組み合わせたルーティンを提案してください。' },
+      { label: 'ヘア修復', prompt: '髪が広がりやすく切れやすい場合、何を変えるべきですか？' },
+    ],
+    productLabEyebrow: '製品ラボ',
+    productLabTitle: '製品を選択してルーティンを形作る',
+    productSearchPlaceholder: '名前またはキーワードで検索',
+    categories: { all: 'すべて', skincare: 'スキンケア', makeup: 'メイク', haircare: 'ヘアケア', spf: 'SPF' },
+    selectionEyebrow: '選択',
+    selectedProductsTitle: '選択された製品',
+    clearAll: 'すべてクリア',
+    generateRoutine: 'ルーティンを生成',
+    conversation: '会話',
+    statusReady: '準備完了',
+    systemNote: '左で製品を選択し、ルーティンを生成してからフォローアップの質問でチャットを続けてください。製品の選択はリロード後も保持されます。',
+    composerPlaceholder: '製品、ルーティン、または現在の美容ガイダンスについて質問してください',
+    hintText: 'アシスタントはこのセッション中の会話を記憶し、利用可能な場合は現在のソースを引用できます。',
+    sendButton: '送信',
+    emptyProducts: '現在の検索またはカテゴリに一致する製品がありません。より広いキーワードを試してください。',
+    emptySelected: 'まだ製品が選択されていません。製品カードをタップしてここに追加してください。',
+    viewDescription: '説明を表示',
+    hideDescription: '説明を非表示',
+    removeButton: '削除',
+    selectedBadge: '選択済み',
+    tapToSelect: 'タップして選択',
+    sourcesTitle: '情報源',
+    youLabel: 'あなた',
+    assistantLabel: "L'Oréal アシスタント",
+    rtlLabel: 'RTL',
+    ltrLabel: 'LTR',
+    thinking: '考え中...',
+    draftingResponse: '応答を作成しています',
+    localAnswer: 'ローカルの回答',
+    answered: '回答済み',
+    answeredLocally: 'ローカルで回答済み',
+    consulting: 'OpenAI に問い合わせ中',
+    buildingRoutine: 'ルーティンを作成中',
+  },
+  ko: {
+    title: "L'Oréal AI 루틴 스튜디오",
+    studioTitle: 'AI 루틴 스튜디오',
+    heroCopy: '제품을 선택하고 루틴을 생성한 다음 후속 질문을 계속하세요. 어시스턴트는 Cloudflare Worker에서 실행되어 API 키를 안전하게 보호합니다.',
+    pills: [
+      { label: '건성 피부 루틴', prompt: '선택한 제품을 사용하여 건성 피부를 위한 아침 루틴을 만들어 주세요.' },
+      { label: '루틴 혼합', prompt: '스킨케어와 메이크업 제품을 하나의 깔끔한 루틴으로 혼합하는 것을 도와주세요.' },
+      { label: '모발 복구', prompt: '모발이 곱슬거리고 부서지기 쉬운 경우 무엇을 변경해야 하나요?' },
+    ],
+    productLabEyebrow: '제품 실험실',
+    productLabTitle: '제품을 선택하고 루틴을 구성하세요',
+    productSearchPlaceholder: '이름 또는 키워드로 검색',
+    categories: { all: '전체', skincare: '스킨케어', makeup: '메이크업', haircare: '헤어케어', spf: 'SPF' },
+    selectionEyebrow: '선택',
+    selectedProductsTitle: '선택된 제품',
+    clearAll: '모두 지우기',
+    generateRoutine: '루틴 생성',
+    conversation: '대화',
+    statusReady: '준비됨',
+    systemNote: '왼쪽에서 제품을 선택하고 루틴을 생성한 다음 후속 질문으로 채팅을 계속하세요. 제품 선택은 새로고침 후에도 유지됩니다.',
+    composerPlaceholder: '제품, 루틴 또는 현재 뷰티 가이드에 대해 질문하세요',
+    hintText: '어시스턴트는 이 세션 동안 대화를 기억하며 사용 가능한 경우 현재 출처를 인용할 수 있습니다.',
+    sendButton: '전송',
+    emptyProducts: '현재 검색 또는 카테고리와 일치하는 제품이 없습니다. 더 넓은 키워드를 시도하세요.',
+    emptySelected: '선택된 제품이 아직 없습니다. 제품 카드를 탭하여 여기에 추가하세요.',
+    viewDescription: '설명 보기',
+    hideDescription: '설명 숨기기',
+    removeButton: '제거',
+    selectedBadge: '선택됨',
+    tapToSelect: '탭하여 선택',
+    sourcesTitle: '출처',
+    youLabel: '당신',
+    assistantLabel: "L'Oréal 어시스턴트",
+    rtlLabel: 'RTL',
+    ltrLabel: 'LTR',
+    thinking: '생각 중...',
+    draftingResponse: '응답 작성 중',
+    localAnswer: '로컬 응답',
+    answered: '응답 완료',
+    answeredLocally: '로컬에서 응답됨',
+    consulting: 'OpenAI에 문의 중',
+    buildingRoutine: '루틴 생성 중',
+  },
+};
+
+function translateUI(lang) {
+  if (!TRANSLATIONS[lang]) {
+    console.warn('translateUI: unknown language', lang);
+    return;
+  }
+
+  const t = TRANSLATIONS[lang];
+  try {
+    document.title = t.title || document.title;
+    document.documentElement.lang = lang;
+
+    const studioTitle = document.getElementById('studio-title');
+    if (studioTitle) studioTitle.textContent = t.studioTitle;
+
+    const heroCopy = document.querySelector('.hero-copy');
+    if (heroCopy) heroCopy.textContent = t.heroCopy;
+
+    const pills = document.querySelectorAll('.hero-pills button');
+    pills.forEach(function (btn, i) {
+      if (t.pills && t.pills[i]) {
+        btn.textContent = t.pills[i].label;
+        btn.dataset.suggest = t.pills[i].prompt;
+      }
+    });
+
+    const productLabEyebrow = document.querySelector('.product-toolbar .eyebrow');
+    if (productLabEyebrow) productLabEyebrow.textContent = t.productLabEyebrow;
+
+    const productLabTitle = document.getElementById('product-lab-title');
+    if (productLabTitle) productLabTitle.textContent = t.productLabTitle;
+
+    const productSearch = document.getElementById('productSearch');
+    if (productSearch) productSearch.placeholder = t.productSearchPlaceholder;
+
+    const categoryButtons = document.querySelectorAll('#categoryFilters .filter-chip');
+    categoryButtons.forEach(function (btn) {
+      const cat = btn.dataset.category;
+      if (t.categories && t.categories[cat]) btn.textContent = t.categories[cat];
+    });
+
+    const selectionEyebrow = document.querySelector('.selected-tray .eyebrow');
+    if (selectionEyebrow) selectionEyebrow.textContent = t.selectionEyebrow;
+
+    const selectedTitle = document.getElementById('selected-products-title');
+    if (selectedTitle) selectedTitle.textContent = t.selectedProductsTitle;
+
+    const clearBtn = document.getElementById('clearSelected');
+    if (clearBtn) clearBtn.textContent = t.clearAll;
+
+    const genBtn = document.getElementById('generateRoutine');
+    if (genBtn) {
+      // if it currently includes a count like "Generate Routine (2)", preserve the " (n)" suffix
+      const match = genBtn.textContent.match(/\s*\(.+\)$/);
+      genBtn.textContent = t.generateRoutine + (match ? ' ' + match[0] : '');
+    }
+
+    const productGridEmpty = document.querySelector('#productGrid .empty-state');
+    if (productGridEmpty) productGridEmpty.textContent = t.emptyProducts;
+
+    const selectedEmpty = document.querySelector('#selectedList .empty-state');
+    if (selectedEmpty) selectedEmpty.textContent = t.emptySelected;
+
+    const chatHead = document.querySelector('.chat-head');
+    if (chatHead) {
+      const spans = chatHead.querySelectorAll('span');
+      if (spans[0]) spans[0].textContent = t.conversation;
+      const statusNode = document.getElementById('status');
+      if (statusNode) statusNode.textContent = t.statusReady;
+    }
+
+    const systemNote = document.querySelector('.system-note p');
+    if (systemNote) systemNote.textContent = t.systemNote;
+
+    const composerTextarea = document.getElementById('question');
+    if (composerTextarea) composerTextarea.placeholder = t.composerPlaceholder;
+
+    const hint = document.querySelector('.composer-actions .hint');
+    if (hint) hint.textContent = t.hintText;
+
+    const send = document.getElementById('send');
+    if (send) send.textContent = t.sendButton;
+
+    // Update a few button/text labels inside product cards / dynamic areas if they're present now
+    document.querySelectorAll('.product-badge').forEach(function (el) {
+      if (el.textContent === 'Selected' || el.textContent === 'Tap to select') {
+        el.textContent = el.textContent === 'Selected' ? t.selectedBadge : t.tapToSelect;
+      }
+    });
+
+    document.querySelectorAll('.product-details-toggle').forEach(function (btn) {
+      if (btn.textContent === 'View description' || btn.textContent === 'Hide description') {
+        btn.textContent = btn.textContent === 'View description' ? t.viewDescription : t.hideDescription;
+      }
+    });
+
+    document.querySelectorAll('.selected-chip button').forEach(function (btn) {
+      if (btn.textContent === 'Remove') btn.textContent = t.removeButton;
+    });
+
+    // Bubble sources title
+    document.querySelectorAll('.bubble-sources-title').forEach(function (el) {
+      el.textContent = t.sourcesTitle;
+    });
+
+    // Keep language selector in sync if present
+    const langSelect = document.getElementById('languageSelect');
+    if (langSelect) langSelect.value = lang;
+
+    // Update RTL toggle label to localized text if available
+    const rtlToggleBtn = document.getElementById('rtlToggle');
+    if (rtlToggleBtn) {
+      rtlToggleBtn.textContent = state.rtl ? (t.ltrLabel || 'LTR') : (t.rtlLabel || 'RTL');
+    }
+
+  } catch (e) {
+    console.error('translateUI error', e);
+  }
+}
+
+// expose helper on window for easy use
+window.translateUI = translateUI;
+window.setLanguage = translateUI;

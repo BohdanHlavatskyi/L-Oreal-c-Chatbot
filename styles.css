@@ -273,6 +273,26 @@ body::before {
     transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease, border-color 160ms ease;
   }
 
+  /* language selector */
+  #languageSelect {
+    min-height: 40px;
+    padding: 8px 12px;
+    border-radius: 999px;
+    background: rgba(255, 251, 246, 0.92);
+    border: 1px solid rgba(180, 138, 60, 0.18);
+    color: var(--ink);
+    font-weight: 700;
+    cursor: pointer;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+  }
+
+  #languageSelect:focus-visible {
+    outline: 2px solid rgba(180, 138, 60, 0.55);
+    outline-offset: 2px;
+  }
+
   .hero-pills button,
   .ghost-button,
   .text-button {
